@@ -61,11 +61,46 @@
 
 ## 実行方法
 
-READMEどおりに第三者が実行できるよう、以下の形で記載してください。
+### セットアップ
 
-- セットアップ（仮想環境の作成/有効化、依存導入）
-- 実行コマンド例
-- 期待する出力例
+```bash
+# 仮想環境の作成と有効化
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+
+# 依存関係のインストール
+pip install -r requirements.txt
+```
+
+### 実行コマンド例
+
+```bash
+# 基本的な実行
+python -m day01.app --name "Taro"
+
+# 繰り返し回数を指定
+python -m day01.app --name "Taro" --repeat 3
+
+# JSON形式で出力
+python -m day01.app --name "Taro" --repeat 2 --format json
+```
+
+### 期待する出力例
+
+```
+# --name "Taro" の場合
+Hello, Taro
+
+# --name "Taro" --repeat 2 --format json の場合
+{"name": "Taro", "repeat": 2, "outputs": ["Hello, Taro", "Hello, Taro"]}
+```
+
+---
+
+**以下は受講者が記入してください**
+
+- 追加で確認した入力例：
+- 発生したエラーと対処：
 
 ## 提出物
 

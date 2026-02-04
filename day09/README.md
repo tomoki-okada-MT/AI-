@@ -75,8 +75,32 @@
 
 ## 実行方法
 
-- テスト入力セットの実行方法（コマンド）
-- 結果の見方（どのファイルを見るか）
+### テスト入力セットの実行方法
+
+```bash
+# 基本的な実行
+python -m day09.app --suite day09/suite.json
+
+# 出力先を指定
+python -m day09.app --suite day09/suite.json --out day09/result.json
+
+# タイムアウトを指定
+python -m day09.app --suite day09/suite.json --timeout-sec 60
+```
+
+### 結果の見方
+
+- 標準出力：成功/失敗件数のサマリ
+- `--out` で指定したファイル（デフォルト: `day09/result.json`）：詳細な結果JSON
+
+```bash
+# 結果ファイルを確認
+cat day09/result.json | python -m json.tool
+```
+
+---
+
+**以下は受講者が記入してください**
 
 ## 提出物
 

@@ -64,14 +64,44 @@ CLIは次の仕様を満たしてください。
 
 ## 実行方法
 
-`day02/README.md` に、以下を必ず書いてください。
+### 必要な環境変数
 
-- 必要な環境変数
-  - `AWS_REGION`（任意）
-  - `BEDROCK_MODEL_ID`（任意）
-  - AWS認証（研修の指示に従う）
-- 実行コマンド例
-- 期待する出力例
+```bash
+# .env.example を .env にコピーして設定
+cp .env.example .env
+
+# 必須：AWS認証（以下のいずれか）
+# - AWS SSO: aws sso login
+# - IAMユーザー: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY を設定
+# - EC2/Lambda: インスタンスプロファイル or 実行ロールを利用
+
+# 任意：デフォルト値を上書きする場合
+export AWS_REGION=ap-northeast-1
+export BEDROCK_MODEL_ID=anthropic.claude-3-5-sonnet-20241022-v2:0
+```
+
+### 実行コマンド例
+
+```bash
+# 基本的な実行
+python -m day02.app --prompt "日本の首都はどこですか？"
+
+# リージョンとモデルを明示的に指定
+python -m day02.app --prompt "Hello" --region ap-northeast-1 --model-id anthropic.claude-3-haiku-20240307-v1:0
+
+# パラメータを調整
+python -m day02.app --prompt "短い俳句を作ってください" --temperature 0.8 --max-tokens 100
+```
+
+### 期待する出力例
+
+```
+日本の首都は東京です。
+```
+
+---
+
+**以下は受講者が記入してください**
 
 ## 提出物
 

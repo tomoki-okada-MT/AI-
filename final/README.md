@@ -13,15 +13,82 @@
 
 ## セットアップ
 
-- 必要な環境変数（AWS認証、リージョン、モデルID等）
-- 依存関係の導入手順
-- 実行例
+### 必要な環境変数
+
+```bash
+# .env.example を .env にコピーして設定
+cp .env.example .env
+```
+
+`.env` に以下を設定してください：
+
+| 変数名 | 説明 | 例 |
+|--------|------|-----|
+| `AWS_REGION` | AWSリージョン | `ap-northeast-1` |
+| `BEDROCK_MODEL_ID` | BedrockのモデルID | `anthropic.claude-3-5-sonnet-20241022-v2:0` |
+
+AWS認証は以下のいずれかで設定：
+- AWS SSO: `aws sso login`
+- IAMユーザー: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
+- EC2/Lambda: インスタンスプロファイル or 実行ロール
+
+### 依存関係の導入
+
+```bash
+pip install -r requirements.txt
+```
+
+### 動作確認
+
+```bash
+# チャットUIを起動して動作確認
+streamlit run final/chat_ui.py
+```
 
 ## 実行方法
 
-- 実行コマンド
-- 入力例（質問例）
-- 出力例（回答 + 根拠 + JSON）
+### CLI実行
+
+```bash
+python -m day10.app --text "〇〇について調査して"
+```
+
+### チャットUI
+
+```bash
+streamlit run final/chat_ui.py
+```
+
+ブラウザで `http://localhost:8501` にアクセスしてチャット形式で動作確認できます。
+
+### 入力例（質問例）
+
+```
+〇〇について調査して、根拠と一緒に教えて
+```
+
+### 出力例
+
+```
+【回答】
+〇〇は...です。
+
+【根拠】
+- source1.txt: "〇〇は..."
+- source2.txt: "〇〇について..."
+
+【構造化出力】
+{
+  "answer_summary": "〇〇は...",
+  "citations": [...],
+  "confidence": "high",
+  "next_actions": [...]
+}
+```
+
+---
+
+**以下は受講者が記入してください**
 
 ### チャットUI（動作確認用）
 

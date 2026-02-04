@@ -52,8 +52,32 @@
 
 ## 実行方法
 
-- 実行コマンド例
-- intentごとの入力例
+### 実行コマンド例
+
+```bash
+# ルールベースの分類（デフォルト）
+python -m day07.app --text "〇〇について調べて" --mode rule
+
+# LLMベースの分類
+python -m day07.app --text "〇〇について調べて" --mode llm
+```
+
+### intentごとの入力例
+
+```bash
+# RAG分岐に入る入力例
+python -m day07.app --text "〇〇について教えて"
+
+# 要約分岐に入る入力例
+python -m day07.app --text "この文章を要約して：..."
+
+# タスク分解分岐に入る入力例
+python -m day07.app --text "〇〇を実装する手順を教えて"
+```
+
+---
+
+**以下は受講者が記入してください**
 
 ## 提出物
 
