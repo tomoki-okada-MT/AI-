@@ -80,6 +80,12 @@ mkdir -p day05/data
 # ※ 出典とライセンスを上記「データ出典/ライセンス」セクションに記載すること
 ```
 
+Windows（PowerShell）の場合：
+
+```powershell
+New-Item -ItemType Directory -Force -Path day05\data
+```
+
 ### 実行コマンド例
 
 ```bash

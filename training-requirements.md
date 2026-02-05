@@ -99,7 +99,60 @@
 
 #### 認証方式の選択肢
 
-**A) IAM Identity Center（SSO）— 推奨**
+**A) IAMユーザー（アクセスキー）— 推奨**
+
+**手順1：アクセスキーの発行（運営が実施）**
+
+1. AWS Console > **IAM** > **ユーザー** > 対象ユーザーを選択
+2. **セキュリティ認証情報** タブ > **アクセスキーを作成**
+3. `Access Key ID`（`AKIA...`）と `Secret Access Key` を控える
+
+> Secret Access Key は作成時にしか表示されないため、必ずこの時点で保存すること
+
+**手順2：ローカルPCに認証情報を設定（受講者が実施）**
+
+```bash
+aws configure --profile training
+# 以下を対話形式で入力：
+#   AWS Access Key ID: AKIA...
+#   AWS Secret Access Key: xxxxxxxx
+#   Default region name: ap-northeast-1
+#   Default output format: json
+```
+
+上記コマンドにより `~/.aws/credentials`（Windows: `C:\Users\<ユーザー名>\.aws\credentials`）に以下が設定される：
+
+```ini
+[training]
+aws_access_key_id = AKIA...
+aws_secret_access_key = ...
+```
+
+**手順3：プロファイルの有効化**
+
+```bash
+export AWS_PROFILE=training
+```
+
+Windows（PowerShell）の場合：
+
+```powershell
+$env:AWS_PROFILE = "training"
+```
+
+**手順4：動作確認**
+
+```bash
+# 認証が通るか確認
+aws sts get-caller-identity
+
+# Bedrockのモデル一覧が取れるか確認
+aws bedrock list-foundation-models --region ap-northeast-1 --query "modelSummaries[].modelId" --output table
+```
+
+> 注意：アクセスキーは研修終了後に無効化すること
+
+**B) IAM Identity Center（SSO）**
 
 ```bash
 aws configure sso --profile training
@@ -108,20 +161,14 @@ aws sso login --profile training
 export AWS_PROFILE=training
 ```
 
-**B) IAMユーザー（アクセスキー）**
+Windows（PowerShell）の場合：
 
-```ini
-# ~/.aws/credentials
-[training]
-aws_access_key_id = AKIA...
-aws_secret_access_key = ...
+```powershell
+aws configure sso --profile training
+# 初回設定後:
+aws sso login --profile training
+$env:AWS_PROFILE = "training"
 ```
-
-```bash
-export AWS_PROFILE=training
-```
-
-> 注意：アクセスキーは研修終了後に無効化すること
 
 **C) AssumeRole（既存ロールを一時的に引き受ける）**
 
@@ -130,6 +177,21 @@ aws sts assume-role \
   --role-arn arn:aws:iam::123456789012:role/BedrockTrainingRole \
   --role-session-name training-session
 # 返却された一時認証情報を環境変数に設定
+export AWS_ACCESS_KEY_ID=<AccessKeyId>
+export AWS_SECRET_ACCESS_KEY=<SecretAccessKey>
+export AWS_SESSION_TOKEN=<SessionToken>
+```
+
+Windows（PowerShell）の場合：
+
+```powershell
+aws sts assume-role `
+  --role-arn arn:aws:iam::123456789012:role/BedrockTrainingRole `
+  --role-session-name training-session
+# 返却された一時認証情報を環境変数に設定
+$env:AWS_ACCESS_KEY_ID = "<AccessKeyId>"
+$env:AWS_SECRET_ACCESS_KEY = "<SecretAccessKey>"
+$env:AWS_SESSION_TOKEN = "<SessionToken>"
 ```
 
 #### 最小権限IAMポリシー例

@@ -98,6 +98,12 @@ python -m day09.app --suite day09/suite.json --timeout-sec 60
 cat day09/result.json | python -m json.tool
 ```
 
+Windows（PowerShell）の場合：
+
+```powershell
+Get-Content day09\result.json | python -m json.tool
+```
+
 ---
 
 **以下は受講者が記入してください**

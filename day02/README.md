@@ -67,17 +67,33 @@ CLIは次の仕様を満たしてください。
 ### 必要な環境変数
 
 ```bash
-# .env.example を .env にコピーして設定
+# 1. .env.example を .env にコピーして設定
 cp .env.example .env
 
-# 必須：AWS認証（以下のいずれか）
-# - AWS SSO: aws sso login
-# - IAMユーザー: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY を設定
-# - EC2/Lambda: インスタンスプロファイル or 実行ロールを利用
+# 2. AWS認証（IAMユーザーのアクセスキーを使用）
+#    ~/.aws/credentials に以下を設定（詳細は training-requirements.md 参照）
+#    [training]
+#    aws_access_key_id = AKIA...
+#    aws_secret_access_key = ...
+export AWS_PROFILE=training
 
-# 任意：デフォルト値を上書きする場合
+# 3. リージョン・モデルID（.env で設定済みなら不要）
 export AWS_REGION=ap-northeast-1
 export BEDROCK_MODEL_ID=anthropic.claude-3-5-sonnet-20241022-v2:0
+```
+
+Windows（PowerShell）の場合：
+
+```powershell
+# 1. .env.example を .env にコピーして設定
+copy .env.example .env
+
+# 2. AWS認証
+$env:AWS_PROFILE = "training"
+
+# 3. リージョン・モデルID（.env で設定済みなら不要）
+$env:AWS_REGION = "ap-northeast-1"
+$env:BEDROCK_MODEL_ID = "anthropic.claude-3-5-sonnet-20241022-v2:0"
 ```
 
 ### 実行コマンド例
