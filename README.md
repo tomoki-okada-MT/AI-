@@ -1,5 +1,13 @@
 # 若手AIエンジニア研修（テンプレート）
 
+## 前提条件
+
+| ツール | バージョン | 備考 |
+|--------|-----------|------|
+| Python | 3.10 以上 | `python3 --version`（Windows: `python --version`）で確認 |
+| Git | 2.x | `git --version` で確認 |
+| AWS CLI | v2 | `aws --version` で確認。認証設定は `training-requirements.md` 参照 |
+
 ## Quickstart（最短導線）
 
 受講者は基本的に「その日の `README` を読む → `app.py` を編集する → 画面 or CLIで動作確認 → PR提出」の繰り返しです。
@@ -19,8 +27,8 @@
    - `.env` はコミットしません
 
 1. venvを作成・有効化（初回のみ）
-   - `python3 -m venv .venv`
-   - `source .venv/bin/activate`
+   - `python3 -m venv .venv`（Windows: `python -m venv .venv`）
+   - `source .venv/bin/activate`（Windows: `.venv\Scripts\activate`）
    - `pip install -U pip`
 
 2. 依存関係をインストール
@@ -58,8 +66,8 @@
 ### 1. 依存関係の導入
 
 - venvを作成・有効化（初回のみ）
-  - `python3 -m venv .venv`
-  - `source .venv/bin/activate`
+  - `python3 -m venv .venv`（Windows: `python -m venv .venv`）
+  - `source .venv/bin/activate`（Windows: `.venv\Scripts\activate`）
   - `pip install -U pip`
 - 依存関係をインストール
   - `pip install -r requirements.txt`

@@ -95,9 +95,71 @@
 
 ### 5.1 認証・権限
 
-- AWS認証方式を明確化（SSO / IAM user / AssumeRole）
-- 最小権限（Least Privilege）
-  - bedrock:InvokeModel 等（実際の権限は利用形態に合わせて設計）
+運営は以下のいずれかの認証方式を事前に決定し、受講者に周知する。
+
+#### 認証方式の選択肢
+
+**A) IAM Identity Center（SSO）— 推奨**
+
+```bash
+aws configure sso --profile training
+# 初回設定後:
+aws sso login --profile training
+export AWS_PROFILE=training
+```
+
+**B) IAMユーザー（アクセスキー）**
+
+```ini
+# ~/.aws/credentials
+[training]
+aws_access_key_id = AKIA...
+aws_secret_access_key = ...
+```
+
+```bash
+export AWS_PROFILE=training
+```
+
+> 注意：アクセスキーは研修終了後に無効化すること
+
+**C) AssumeRole（既存ロールを一時的に引き受ける）**
+
+```bash
+aws sts assume-role \
+  --role-arn arn:aws:iam::123456789012:role/BedrockTrainingRole \
+  --role-session-name training-session
+# 返却された一時認証情報を環境変数に設定
+```
+
+#### 最小権限IAMポリシー例
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "BedrockInvoke",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:InvokeModel",
+        "bedrock:InvokeModelWithResponseStream"
+      ],
+      "Resource": "arn:aws:bedrock:ap-northeast-1::foundation-model/*"
+    },
+    {
+      "Sid": "BedrockListModels",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:ListFoundationModels"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+> 本番環境では `Resource` を特定モデル（例: `arn:aws:bedrock:ap-northeast-1::foundation-model/anthropic.claude-3-5-sonnet-20241022-v2:0`）に限定することを推奨
 
 ### 5.2 モデル選定の扱い
 
