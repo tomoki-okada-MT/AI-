@@ -18,11 +18,21 @@
 0. `.env.example` を `.env` にコピーして値を設定
    - `.env` はコミットしません
 
-1. Runner APIを起動
+1. venvを作成・有効化（初回のみ）
+   - `python3 -m venv .venv`
+   - `source .venv/bin/activate`
+   - `pip install -U pip`
+
+2. 依存関係をインストール
+   - `pip install -r requirements.txt`
+
+3. Runner APIを起動
    - `uvicorn backend.main:app --reload --port 8000`
-2. 共通画面を起動
+
+4. 共通画面を起動
    - `streamlit run ui/app.py`
-3. メニューからDayを選んで入力→実行
+
+5. メニューからDayを選んで入力→実行
 
 ### 4) 代替：CLIで直接動作確認
 
@@ -47,7 +57,12 @@
 
 ### 1. 依存関係の導入
 
-- `pip install -r requirements.txt`
+- venvを作成・有効化（初回のみ）
+  - `python3 -m venv .venv`
+  - `source .venv/bin/activate`
+  - `pip install -U pip`
+- 依存関係をインストール
+  - `pip install -r requirements.txt`
 
 ### 2. Runner API（FastAPI）起動
 
