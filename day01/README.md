@@ -100,7 +100,10 @@ Hello, Taro
 **以下は受講者が記入してください**
 
 - 追加で確認した入力例：
+ - 境界値：`python3 -m day01.app --name "Taro" --repeat 0` → 終了コード2
+ - 最大値：`python3 -m day01.app --name "Taro" --repeat 10` → 正常終了
 - 発生したエラーと対処：
+ - pythonコマンド未定義：`python3` を使用するよう修正(macbookのため)
 
 ## 提出物
 
