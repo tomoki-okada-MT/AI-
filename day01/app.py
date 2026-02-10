@@ -21,7 +21,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _validate_args(args: argparse.Namespace) -> None:
     """引数の簡易バリデーションを行います（入力不備は exit code=2 で終了）。"""
-    if not args.name or not args.name.strip():
+    if not args.name:
         raise ValueError("--name is required")
     if not (1 <= args.repeat <= 10):
         raise ValueError("--repeat must be between 1 and 10")
@@ -32,7 +32,7 @@ def run(name: str, repeat: int, fmt: str) -> str:
     outputs: List[str] = [f"Hello, {name}" for _ in range(repeat)]
     if fmt == "json":
         return json.dumps({"name": name, "repeat": repeat, "outputs": outputs}, ensure_ascii=False)
-    return "\n".join(outputs) + ("\n" if repeat > 0 else "")
+    return "\n".join(outputs)
 
 
 def main(argv: List[str] | None = None) -> int:
