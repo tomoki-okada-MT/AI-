@@ -101,6 +101,7 @@ Hello, Taro
 
 - 追加で確認した入力例：
 - 発生したエラーと対処：
+python -m venv .venv：Pythonをインストールできていなかったため
 
 ## 提出物
 

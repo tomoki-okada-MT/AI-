@@ -50,7 +50,7 @@ def main(argv: List[str] | None = None) -> int:
         logging.error(str(e))
         print(str(e), file=sys.stderr)
         return 2
-
+ 
     logging.info("name=%s repeat=%s format=%s", args.name, args.repeat, args.format)
 
     try:
