@@ -124,3 +124,4 @@ python -m venv .venv：Pythonをインストールできていなかったため
 - CLIの引数処理（例：argparse等）
 - ログ（INFO/ERRORの使い分け）
 - GitHub：ブランチ作成→PR→修正push
+
