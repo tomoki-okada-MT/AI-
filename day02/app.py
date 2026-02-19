@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import os
 import sys
 from typing import List, Optional
 
+import boto3
+from botocore.client import Config
+from botocore.exceptions import ClientError, NoCredentialsError, PartialCredentialsError, ReadTimeoutError
 from dotenv import load_dotenv
 
 
@@ -57,8 +61,62 @@ def invoke_bedrock(
     - 認証/権限/ネットワーク/タイムアウトなどは例外として投げてOK
      （main側で終了コード=1にしてstderrへ出ます）
     """
-    # TODO(TRAINEE): Implement Bedrock invocation and return the assistant text only.
-    raise NotImplementedError("Implement Bedrock invocation")
+    try:
+        # Bedrock Runtimeクライアントを作成
+        client = boto3.client(
+            "bedrock-runtime",
+            region_name=region,
+            config=Config(read_timeout=timeout_sec, connect_timeout=timeout_sec)
+        )
+        
+        # リクエストボディを作成
+        request_body = {
+            "anthropic_version": "bedrock-2023-05-31",
+            "max_tokens": max_tokens,
+            "temperature": temperature,
+            "messages": [
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ]
+        }
+        
+        # Bedrockを呼び出し
+        response = client.invoke_model(
+            modelId=model_id,
+            body=json.dumps(request_body)  # JSON形式に変換
+        )
+        
+        # レスポンスを読み取り
+        response_body = response.get("body").read()
+        
+        # Anthropic Claudeのレスポンスからテキストを抽出
+        response_json = json.loads(response_body)
+        
+        if "content" in response_json and len(response_json["content"]) > 0:
+            return response_json["content"][0]["text"]
+        else:
+            raise ValueError("No content in response")
+            
+    except NoCredentialsError:
+        raise Exception("AWS認証情報が見つかりません。IAMユーザーのアクセスキーを設定してください。")
+    except PartialCredentialsError:
+        raise Exception("AWS認証情報が不完全です。アクセスキーとシークレットキーを確認してください。")
+    except ClientError as e:
+        error_code = e.response["Error"]["Code"]
+        if error_code == "AccessDeniedException":
+            raise Exception("Bedrockへのアクセス権限がありません。IAMポリシーを確認してください。")
+        elif error_code == "ValidationException":
+            raise Exception(f"モデルIDまたはリクエストパラメータが無効です: {e.response['Error']['Message']}")
+        elif error_code == "ResourceNotFoundException":
+            raise Exception(f"モデルが見つかりません: {model_id}")
+        else:
+            raise Exception(f"Bedrock APIエラー: {error_code} - {e.response['Error']['Message']}")
+    except ReadTimeoutError:
+        raise Exception(f"リクエストがタイムアウトしました（{timeout_sec}秒）。")
+    except Exception as e:
+        raise Exception(f"予期せぬエラーが発生しました: {str(e)}")
 
 
 def main(argv: List[str] | None = None) -> int:
