@@ -3,8 +3,14 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import sys
 from typing import Any, Dict, List
+
+import boto3
+from botocore.client import Config
+from botocore.exceptions import ClientError, NoCredentialsError, PartialCredentialsError, ReadTimeoutError
+from dotenv import load_dotenv
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -38,8 +44,92 @@ def generate_json(requirements: str) -> str:
     - 余計な前置き/後置きの文章を混ぜない
     - 壊れやすいので、プロンプトは短く・形式を固定する
     """
-    # TODO(TRAINEE): Generate a JSON string that passes validate_json().
-    raise NotImplementedError("Implement JSON generation")
+    try:
+        # Bedrock Runtimeクライアントを作成
+        region = os.getenv("AWS_REGION", "ap-northeast-1")
+        model_id = os.getenv("BEDROCK_MODEL_ID", "anthropic.claude-3-5-sonnet-20240620-v1:0")
+        
+        client = boto3.client(
+            "bedrock-runtime",
+            region_name=region,
+            config=Config(read_timeout=30, connect_timeout=30)
+        )
+        
+        # JSON生成プロンプトを作成
+        prompt = f"""
+以下の要件から、指定されたJSON形式のタスク計画を生成してください。
+
+要件: {requirements}
+
+出力形式（厳密に守ること）:
+{{
+  "title": "要件の要約タイトル",
+  "tasks": [
+    {{
+      "id": 1,
+      "description": "具体的な作業内容",
+      "acceptance_criteria": "完了条件"
+    }},
+    {{
+      "id": 2,
+      "description": "具体的な作業内容",
+      "acceptance_criteria": "完了条件"
+    }}
+  ],
+  "risks": ["想定リスク1", "想定リスク2"]
+}}
+
+注意点:
+- JSONのみを出力し、他の文章は一切含めない
+- tasksは必ず配列にする
+- すべてのキーを必ず含める
+- idは連番にする
+- descriptionとacceptance_criteriaは具体的で実用的な内容にする
+"""
+        
+        # Bedrockを呼び出し
+        response = client.invoke_model(
+            modelId=model_id,
+            body=json.dumps({
+                "anthropic_version": "bedrock-2023-05-31",
+                "max_tokens": 1024,
+                "temperature": 0.3,
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": prompt
+                    }
+                ]
+            })
+        )
+        
+        # レスポンスを読み取り
+        response_body = response.get("body").read()
+        response_json = json.loads(response_body)
+        
+        if "content" in response_json and len(response_json["content"]) > 0:
+            return response_json["content"][0]["text"]
+        else:
+            raise ValueError("No content in response")
+            
+    except NoCredentialsError:
+        raise Exception("AWS認証情報が見つかりません。IAMユーザーのアクセスキーを設定してください。")
+    except PartialCredentialsError:
+        raise Exception("AWS認証情報が不完全です。アクセスキーとシークレットキーを確認してください。")
+    except ClientError as e:
+        error_code = e.response["Error"]["Code"]
+        if error_code == "AccessDeniedException":
+            raise Exception("Bedrockへのアクセス権限がありません。IAMポリシーを確認してください。")
+        elif error_code == "ValidationException":
+            raise Exception(f"モデルIDまたはリクエストパラメータが無効です: {e.response['Error']['Message']}")
+        elif error_code == "ResourceNotFoundException":
+            raise Exception(f"モデルが見つかりません: {model_id}")
+        else:
+            raise Exception(f"Bedrock APIエラー: {error_code} - {e.response['Error']['Message']}")
+    except ReadTimeoutError:
+        raise Exception("リクエストがタイムアウトしました（30秒）。")
+    except Exception as e:
+        raise Exception(f"予期せぬエラーが発生しました: {str(e)}")
 
 
 def validate_json(text: str) -> Dict[str, Any]:
@@ -58,6 +148,7 @@ def main(argv: List[str] | None = None) -> int:
 
     JSON生成→検証→（失敗時は再生成）までを制御します。受講者は `generate_json()` を実装します。
     """
+    load_dotenv()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     parser = build_parser()
     args = parser.parse_args(argv)
